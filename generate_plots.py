@@ -143,17 +143,38 @@ def plot_boxplot(sensor_a, sensor_b, ax):
 # at 150 DPI with tight bounding box.
 
 def main():
-    """Generate sensor data and save all three plots as sensor_analysis.png.
+    """
+    Main function to generate data, create visualizations, and save the output.
 
     Returns
     -------
     None
     """
+    # Generate synthetic data
     sensor_a, sensor_b, timestamps = generate_data(seed=610)
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5))
-    plot_scatter(sensor_a, sensor_b, timestamps, axes[0])
-    plot_histogram(sensor_a, sensor_b, axes[1])
-    plot_boxplot(sensor_a, sensor_b, axes[2])
+
+    # Create a 2x2 grid for the plots
+    fig, axes = plt.subplots(2, 2, figsize=(12, 10))
+
+    # Plot scatter, histogram, and box plot
+    plot_scatter(sensor_a, sensor_b, timestamps, axes[0, 0])
+    plot_histogram(sensor_a, sensor_b, axes[0, 1])
+    plot_boxplot(sensor_a, sensor_b, axes[1, 0])
+
+    # Add summary statistics to the fourth cell
+    overall_mean = np.mean(np.concatenate([sensor_a, sensor_b]))
+    summary_text = (
+        f"Summary Statistics:\n"
+        f"Sensor A Mean: {np.mean(sensor_a):.2f}°C\n"
+        f"Sensor B Mean: {np.mean(sensor_b):.2f}°C\n"
+        f"Overall Mean: {overall_mean:.2f}°C\n"
+        f"Sensor A Std Dev: {np.std(sensor_a):.2f}°C\n"
+        f"Sensor B Std Dev: {np.std(sensor_b):.2f}°C"
+    )
+    axes[1, 1].axis('off')  # Turn off the axis for the summary cell
+    axes[1, 1].text(0.5, 0.5, summary_text, fontsize=10, ha='center', va='center', wrap=True)
+
+    # Adjust layout and save the figure
     plt.tight_layout()
     plt.savefig('sensor_analysis.png', dpi=150, bbox_inches='tight')
     print("Saved sensor_analysis.png")
